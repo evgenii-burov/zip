@@ -12,3 +12,9 @@ def render_map(map, dt, surface):
     # Vertical lines
     for x in range(map.grid_size, map.width, map.grid_size):
         pygame.draw.line(surface, map.line_color, (x, 0), (x, map.height), map.line_width)
+
+    for wall in map.walls:
+        pygame.draw.rect(
+                surface,
+                WALL_COLOR,
+                pygame.Rect(wall.top_left[0], wall.top_left[1], GRID_SIZE, GRID_SIZE))

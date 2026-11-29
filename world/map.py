@@ -14,3 +14,6 @@ class Map:
         self.line_color = LINE_COLOR
         self.line_width = LINE_WIDTH
         self.grid_size = GRID_SIZE
+
+        self.walls = []
+

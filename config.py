@@ -19,7 +19,10 @@ PROJECTILE_FRIENDLY_COLOR = (0,0,0)
 
 # Map
 MAP_COLOR = (60, 97, 122)
-GRID_SIZE = 100
+MAP_GRID_WIDTH = 16
+MAP_GRID_HEIGHT = 9
+
+GRID_SIZE = SCREEN_WIDTH / MAP_GRID_WIDTH
 g = math.gcd(SCREEN_WIDTH, SCREEN_HEIGHT)
 
 divisors = []
@@ -30,3 +33,4 @@ for i in range(1, math.isqrt(g) + 1):
 GRID_SIZE = min(divisors, key=lambda d: (abs(d - GRID_SIZE), d))
 LINE_COLOR = (127, 127, 127)
 LINE_WIDTH = 3
+WALL_COLOR = (80, 80, 80)
