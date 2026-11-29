@@ -7,7 +7,8 @@ import pygame
 class World:
     def __init__(self):
         self.map = Map()
-
+        self.player = Player()
+    
     def update(self, dt):
         self.map.update(dt)
 
