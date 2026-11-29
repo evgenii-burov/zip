@@ -32,5 +32,5 @@ for i in range(1, math.isqrt(g) + 1):
 
 GRID_SIZE = min(divisors, key=lambda d: (abs(d - GRID_SIZE), d))
 LINE_COLOR = (127, 127, 127)
-LINE_WIDTH = 3
+LINE_WIDTH = 2
 WALL_COLOR = (80, 80, 80)
