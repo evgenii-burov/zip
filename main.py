@@ -1,12 +1,19 @@
+import ctypes
+import sys
 from config import *
 from world.world import World
 from entities.player import Player
 import pygame
-from world_updater.world_updater import update
+from world_updater.updater import update
 from renderer.renderer import render
 
 class Game:
     def __init__(self):
+        if sys.platform == "win32":
+            try:
+                ctypes.windll.shcore.SetProcessDpiAwareness(2)
+            except Exception:
+                ctypes.windll.user32.SetProcessDPIAware()
         pygame.init()
         self.screen = pygame.display.set_mode((1280, 720))
         self.clock = pygame.time.Clock()
@@ -26,6 +33,9 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    self.running = False
         keys=pygame.key.get_pressed()
         update(keys, self.world, dt)
 
