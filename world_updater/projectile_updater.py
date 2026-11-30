@@ -1,11 +1,19 @@
 import pygame
 from entities.projectile import Projectile
 from config import *
-from .funcs import check_circle_movement_obstacle_collisions
+from .funcs import *
 
 def update_projectiles(world, keys, dt):
-    move_projectiles(world, keys, dt)
+    move_projectiles(world, dt)
+    remove_inactive(world, dt)
     add_projectile(world, keys, dt)
+
+def remove_inactive(world, dt):
+    projectiles_cleaned = []
+    for projectile in world.friendly_projectiles:
+        if projectile.active:
+            projectiles_cleaned.append(projectile)
+    world.friendly_projectiles = projectiles_cleaned
 
 def add_projectile(world, keys, dt):
     player = world.player
@@ -45,14 +53,34 @@ def add_projectile(world, keys, dt):
     # Перезапускаем кулдаун
     player.fire_cd = PLAYER_FIRE_CD
 
-def move_projectiles(world, keys, dt):
+def move_projectiles(world, dt):
     for projectile in world.friendly_projectiles:
+        if not projectile.active:
+            continue
+
         velocity = projectile.velocity
         pos0 = projectile.position
-        pos1 = (pos0[0]+velocity[0]*dt, pos0[1]+velocity[1]*dt)
+        pos1 = (pos0[0] + velocity[0] * dt, pos0[1] + velocity[1] * dt)
 
         new_x_actual, new_y_actual = check_circle_movement_obstacle_collisions(
-                pos0, pos1, projectile.radius, world
-            )
+            pos0, pos1, projectile.radius, world
+        )
+        if new_x_actual != pos1[0] or new_y_actual != pos1[1]:
+            projectile.active = False
 
         projectile.position = (new_x_actual, new_y_actual)
+
+        # Проверка столкновений с противниками
+        if not projectile.active:
+            continue
+
+        for enemy in world.enemies:
+            if not enemy.active:
+                continue
+            if circles_collide(
+                projectile.position, projectile.radius,
+                enemy.position, enemy.radius,
+            ):
+                projectile.active = False
+                enemy.active = False
+                break
