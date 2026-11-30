@@ -2,6 +2,7 @@ from config import *
 from .map import Map
 from entities.player import Player
 from .wall import Wall
+from .hud import HUD
 import pygame
 from entities.enemy import Enemy
 
@@ -9,7 +10,9 @@ class World:
     def __init__(self):
         self.map = Map()
         self.player = Player()
+        self.friendly_projectiles = []
         self.enemies = []
+        self.hud = HUD()
         self._init_world()
     
     def _init_world(self, room='rooms/room.txt'):
@@ -22,7 +25,9 @@ class World:
                     if symbol == '#':
                         self.map.walls.append(Wall((x*GRID_SIZE, y*GRID_SIZE)))
                     if symbol == 'E':
-                        self.enemies.append(Enemy((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2)))
+                        self.enemies.append(Enemy(
+                            (x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2),
+                            ENEMY_HP))
                     if symbol == 'P':
                         self.player.position = ((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2))
                     x+=1

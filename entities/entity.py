@@ -4,9 +4,4 @@ class Entity:
         self.radius = radius
         self.velocity = velocity
         self.color = color
-
-    def update(self, dt):
-        pass
-
-    def render(self, dt):
-        pass
+        self.active = True
