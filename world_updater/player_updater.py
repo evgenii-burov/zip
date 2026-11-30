@@ -3,7 +3,12 @@ from .funcs import check_circle_movement_obstacle_collisions
 import pygame
 
 def update_player(keys, world, dt):
+    if world.player.blink_cd > 0:
+        world.player.blink_cd = max(world.player.blink_cd-dt, 0)
     move_player(keys, world, dt)
+    if world.player.blink_cd > 0:
+        return
+    blink_player(keys, world, dt)
 
 def move_player(keys, world, dt):
     player = world.player
@@ -34,3 +39,37 @@ def move_player(keys, world, dt):
 
     player.velocity = (velocity_x, velocity_y)
     player.position = (new_x_actual, new_y_actual)
+
+def blink_player(keys, world, dt):
+    if not keys[pygame.K_SPACE]:
+        return
+
+    player = world.player
+
+    direction = pygame.math.Vector2(
+        keys[pygame.K_d] - keys[pygame.K_a],
+        keys[pygame.K_s] - keys[pygame.K_w],
+    )
+
+    if direction.length_squared() == 0:
+        return
+
+    direction.normalize_ip()
+
+    start = player.position
+    target = (
+        start[0] + direction.x * player.blink_distance,
+        start[1] + direction.y * player.blink_distance,
+    )
+
+    new_x, new_y = check_circle_movement_obstacle_collisions(
+        start, target, player.radius, world
+    )
+
+    if abs(new_x - target[0]) > 1e-6 or abs(new_y - target[1]) > 1e-6:
+        return 
+
+    player.position = (new_x, new_y)
+    player.velocity = (0, 0)
+
+    player.blink_cd = PLAYER_BLINK_CD

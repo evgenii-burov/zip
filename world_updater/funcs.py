@@ -6,21 +6,46 @@ def check_circle_movement_obstacle_collisions(
         pos1,
         radius,
         world
-        ):
-        '''Checks if a circle in motion would collide with the map itself,
-            returns actual end position'''
-        new_x, new_y = pos1
+):
+    '''Checks if a circle in motion would collide with the map itself,
+        returns actual end position'''
+    new_x, new_y = pos1
 
-        # left and right
-        if new_x - radius < world.map.border_left:
-            new_x = world.map.border_left + radius
-        elif new_x + radius > world.map.border_right:
-            new_x = world.map.border_right - radius
+    # walls collision
+    for wall in world.map.walls:
+        wall_x, wall_y = wall.top_left
+        grid = world.map.grid_size
 
-        # up and down
-        if new_y - radius < world.map.border_up:
-            new_y = world.map.border_up + radius
-        elif new_y + radius > world.map.border_down:
-            new_y = world.map.border_down - radius
+        closest_x = max(wall_x, min(new_x, wall_x + grid))
+        closest_y = max(wall_y, min(new_y, wall_y + grid))
+        dx = new_x - closest_x
+        dy = new_y - closest_y
 
-        return (new_x, new_y)
+        if dx * dx + dy * dy < radius * radius:
+            # push the circle out along the axis of least penetration
+            overlap_x = radius - abs(dx)
+            overlap_y = radius - abs(dy)
+            if overlap_x < overlap_y:
+                if dx > 0:
+                    new_x = closest_x + radius
+                else:
+                    new_x = closest_x - radius
+            else:
+                if dy > 0:
+                    new_y = closest_y + radius
+                else:
+                    new_y = closest_y - radius
+
+    # left and right
+    if new_x - radius < world.map.border_left:
+        new_x = world.map.border_left + radius
+    elif new_x + radius > world.map.border_right:
+        new_x = world.map.border_right - radius
+
+    # up and down
+    if new_y - radius < world.map.border_up:
+        new_y = world.map.border_up + radius
+    elif new_y + radius > world.map.border_down:
+        new_y = world.map.border_down - radius
+
+    return (new_x, new_y)
