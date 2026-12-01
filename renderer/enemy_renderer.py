@@ -1,7 +1,13 @@
 from .funcs import render_circle
+from config import *
 
 def render_enemies(enemies, dt, surface):
     for enemy in enemies:
+        if enemy.pain_time > 0:
+                enemy.color = ENEMY_PAIN_COLOR
+        else:
+            enemy.color = ENEMY_COLOR
+
         render_circle(
         surface,
         enemy.color,

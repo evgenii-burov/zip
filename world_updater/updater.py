@@ -11,6 +11,6 @@ from .enemy_updater import update_enemies
 
 def update(keys, world, dt):
     update_player(keys, world, dt)
-    update_hud(world, dt)
+    # update_hud(world, dt)
     update_projectiles(world, keys, dt)
     update_enemies(world, dt)

@@ -12,7 +12,7 @@ class World:
         self.player = Player()
         self.friendly_projectiles = []
         self.enemies = []
-        self.hud = HUD()
+        # self.hud = HUD()
         self._init_world()
     
     def _init_world(self, room='rooms/room.txt'):
@@ -25,9 +25,7 @@ class World:
                     if symbol == '#':
                         self.map.walls.append(Wall((x*GRID_SIZE, y*GRID_SIZE)))
                     if symbol == 'E':
-                        self.enemies.append(Enemy(
-                            (x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2),
-                            ENEMY_HP))
+                        self.enemies.append(Enemy((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2)))
                     if symbol == 'P':
                         self.player.position = ((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2))
                     x+=1

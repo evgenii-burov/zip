@@ -82,5 +82,8 @@ def move_projectiles(world, dt):
                 enemy.position, enemy.radius,
             ):
                 projectile.active = False
-                enemy.active = False
+                enemy.hp-=1
+                enemy.pain_time = ENEMY_PAIN_TIME
+                if enemy.hp < 1:
+                    enemy.active = False
                 break
