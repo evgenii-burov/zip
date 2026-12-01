@@ -11,5 +11,5 @@ def render(world, dt, surface):
     render_player(world.player, dt, surface)
     render_enemies(world.enemies, dt, surface)
     render_projectiles(world, dt, surface)
-    render_hud(world, dt, surface)
+    # render_hud(world, dt, surface)
     
