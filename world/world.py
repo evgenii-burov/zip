@@ -11,6 +11,7 @@ class World:
         self.map = Map()
         self.player = Player()
         self.friendly_projectiles = []
+        self.enemy_projectiles = []
         self.enemies = []
         # self.hud = HUD()
         self._init_world()

@@ -7,3 +7,4 @@ class Enemy(Entity):
         super().__init__(pos0, radius, velocity, color)
         self.hp = hp
         self.pain_time = 0
+        self.fire_cd = 0
