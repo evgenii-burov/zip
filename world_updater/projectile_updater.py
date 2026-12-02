@@ -17,6 +17,11 @@ def remove_inactive(world, dt):
         if projectile.active:
             projectiles_cleaned.append(projectile)
     world.friendly_projectiles = projectiles_cleaned
+    projectiles_cleaned = []
+    for projectile in world.enemy_projectiles:
+        if projectile.active:
+            projectiles_cleaned.append(projectile)
+    world.enemy_projectiles = projectiles_cleaned
 
 def add_enemy_projectiles(world, dt):
     for enemy in world.enemies:
