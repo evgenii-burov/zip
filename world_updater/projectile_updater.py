@@ -2,6 +2,7 @@ import pygame
 from entities.projectile import Projectile
 from config import *
 from .funcs import *
+import math
 
 def update_projectiles(world, keys, dt):
     move_friendly_projectiles(world, dt)
@@ -25,22 +26,18 @@ def add_enemy_projectiles(world, dt):
             enemy.fire_cd = max(enemy.fire_cd - dt, 0)
         # Если кулдаун ещё не истёк — не стреляем
         if enemy.fire_cd > 0:
-            return
+            continue
 
         # Направление
         dx = world.player.position[0] + world.player.velocity[0] * dt - enemy.position[0]
         dy = world.player.position[1] + world.player.velocity[1] * dt - enemy.position[1]
 
-        # Никакие стрелки не нажаты — снаряд не добавляем
-        if dx == 0 and dy == 0:
-            return
-
-        direction = (dx, dy)
-
         # Нормализованная скорость (диагональ не быстрее)
         speed = PROJECTILE_ENEMY_VELOCITY
+
+        dx, dy = normalize(dx, dy)
         # корень из 2 для диагонали
-        velocity = (dx * speed * dt, dy * speed * dt)
+        velocity = (dx * speed, dy * speed)   
 
         projectile = Projectile(
             pos0=enemy.position,
@@ -72,13 +69,11 @@ def add_friendly_projectile(world, keys, dt):
     if dx == 0 and dy == 0:
         return
 
-    direction = (dx, dy)
-
     # Нормализованная скорость (диагональ не быстрее)
     speed = PROJECTILE_FRIENDLY_VELOCITY
     # корень из 2 для диагонали
-    norm = (2 ** 0.5) if (dx != 0 and dy != 0) else 1.0
-    velocity = (dx * speed / norm, dy * speed / norm)
+    dx, dy = normalize(dx, dy)
+    velocity = (dx * speed, dy * speed)
 
     projectile = Projectile(
         pos0=player.position,
@@ -111,7 +106,6 @@ def move_enemy_projectiles(world, dt):
         # Проверка столкновений с противниками
         if not projectile.active:
             continue
-
 
 def move_friendly_projectiles(world, dt):
     for projectile in world.friendly_projectiles:

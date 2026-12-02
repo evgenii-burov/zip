@@ -1,6 +1,6 @@
 from world.world import World
 from world.map import Map
-
+import math
 
 def circles_collide(pos_a, radius_a, pos_b, radius_b):
     """Проверяет столкновение двух кружков."""
@@ -57,3 +57,9 @@ def check_circle_movement_obstacle_collisions(
         new_y = world.map.border_down - radius
 
     return (new_x, new_y)
+
+def normalize(x, y):
+    length = math.hypot(x, y)
+    if length == 0:
+        return 0.0, 0.0
+    return x / length, y / length
