@@ -2,6 +2,7 @@ import pygame
 from entities.projectile import Projectile
 from config import *
 from .funcs import *
+import math
 
 def update_projectiles(world, keys, dt):
     move_friendly_projectiles(world, dt)
@@ -25,23 +26,27 @@ def add_enemy_projectiles(world, dt):
             enemy.fire_cd = max(enemy.fire_cd - dt, 0)
         # Если кулдаун ещё не истёк — не стреляем
         if enemy.fire_cd > 0:
-            return
+            continue
+        x1, y1 = world.player.position
+        x2, y2 = enemy.position
+        vx, vy = world.player.velocity
 
-        # Направление
-        dx = world.player.position[0] + world.player.velocity[0] * dt - enemy.position[0]
-        dy = world.player.position[1] + world.player.velocity[1] * dt - enemy.position[1]
+        px = world.player.position[0] - enemy.position[0]
+        py = world.player.position[1] - enemy.position[1]
+        vx, vy = world.player.velocity
 
-        # Никакие стрелки не нажаты — снаряд не добавляем
-        if dx == 0 and dy == 0:
-            return
-
-        direction = (dx, dy)
-
-        # Нормализованная скорость (диагональ не быстрее)
         speed = PROJECTILE_ENEMY_VELOCITY
-        # корень из 2 для диагонали
-        velocity = (dx * speed * dt, dy * speed * dt)
+        t = intercept_time(px, py, vx, vy, speed)
 
+        if t is None:
+            aim_x, aim_y = px, py                  # стреляем в текущую позицию
+        else:
+            t = min(t, MAX_LEAD_TIME)
+            aim_x, aim_y = px + vx * t, py + vy * t
+
+        # aim_x, aim_y уже относительно врага, это и есть направление
+        nx, ny = normalize(aim_x, aim_y)
+        velocity = (nx * speed, ny * speed)        # пиксели/с, без dt
         projectile = Projectile(
             pos0=enemy.position,
             radius=PROJECTILE_ENEMY_RADIUS,
@@ -72,13 +77,11 @@ def add_friendly_projectile(world, keys, dt):
     if dx == 0 and dy == 0:
         return
 
-    direction = (dx, dy)
-
     # Нормализованная скорость (диагональ не быстрее)
     speed = PROJECTILE_FRIENDLY_VELOCITY
     # корень из 2 для диагонали
-    norm = (2 ** 0.5) if (dx != 0 and dy != 0) else 1.0
-    velocity = (dx * speed / norm, dy * speed / norm)
+    dx, dy = normalize(dx, dy)
+    velocity = (dx * speed, dy * speed)
 
     projectile = Projectile(
         pos0=player.position,
@@ -111,7 +114,6 @@ def move_enemy_projectiles(world, dt):
         # Проверка столкновений с противниками
         if not projectile.active:
             continue
-
 
 def move_friendly_projectiles(world, dt):
     for projectile in world.friendly_projectiles:

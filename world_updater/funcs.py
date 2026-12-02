@@ -1,6 +1,6 @@
 from world.world import World
 from world.map import Map
-
+import math
 
 def circles_collide(pos_a, radius_a, pos_b, radius_b):
     """Проверяет столкновение двух кружков."""
@@ -57,3 +57,33 @@ def check_circle_movement_obstacle_collisions(
         new_y = world.map.border_down - radius
 
     return (new_x, new_y)
+
+def normalize(x, y):
+    length = math.hypot(x, y)
+    if length == 0:
+        return 0.0, 0.0
+    return x / length, y / length
+
+def distance(x1, y1, x2, y2):
+    return math.sqrt((x2 - x1)**2 + (y2-y1)**2)
+
+def intercept_time(px, py, vx, vy, s):
+    """px, py: позиция цели относительно стрелка. Возвращает t > 0 или None."""
+    a = vx*vx + vy*vy - s*s
+    b = 2 * (px*vx + py*vy)
+    c = px*px + py*py
+
+    if abs(a) < 1e-9:                    # скорости равны: уравнение линейное
+        if abs(b) < 1e-9:
+            return None
+        t = -c / b
+        return t if t > 0 else None
+
+    disc = b*b - 4*a*c
+    if disc < 0:
+        return None                      # перехват невозможен
+
+    root = math.sqrt(disc)
+    roots = [(-b - root) / (2*a), (-b + root) / (2*a)]
+    positive = [t for t in roots if t > 0]
+    return min(positive) if positive else None
