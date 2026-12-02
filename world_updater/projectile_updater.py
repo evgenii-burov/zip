@@ -27,18 +27,26 @@ def add_enemy_projectiles(world, dt):
         # Если кулдаун ещё не истёк — не стреляем
         if enemy.fire_cd > 0:
             continue
+        x1, y1 = world.player.position
+        x2, y2 = enemy.position
+        vx, vy = world.player.velocity
 
-        # Направление
-        dx = world.player.position[0] + world.player.velocity[0] * dt - enemy.position[0]
-        dy = world.player.position[1] + world.player.velocity[1] * dt - enemy.position[1]
+        px = world.player.position[0] - enemy.position[0]
+        py = world.player.position[1] - enemy.position[1]
+        vx, vy = world.player.velocity
 
-        # Нормализованная скорость (диагональ не быстрее)
         speed = PROJECTILE_ENEMY_VELOCITY
+        t = intercept_time(px, py, vx, vy, speed)
 
-        dx, dy = normalize(dx, dy)
-        # корень из 2 для диагонали
-        velocity = (dx * speed, dy * speed)   
+        if t is None:
+            aim_x, aim_y = px, py                  # стреляем в текущую позицию
+        else:
+            t = min(t, MAX_LEAD_TIME)
+            aim_x, aim_y = px + vx * t, py + vy * t
 
+        # aim_x, aim_y уже относительно врага, это и есть направление
+        nx, ny = normalize(aim_x, aim_y)
+        velocity = (nx * speed, ny * speed)        # пиксели/с, без dt
         projectile = Projectile(
             pos0=enemy.position,
             radius=PROJECTILE_ENEMY_RADIUS,

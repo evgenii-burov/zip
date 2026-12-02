@@ -29,8 +29,9 @@ def move_player(keys, world, dt):
     new_x_actual, new_y_actual = check_circle_movement_obstacle_collisions(
         player.position, (new_x, new_y), player.radius, world
     )
-    if new_x_actual != new_x or new_y_actual != new_y:
+    if new_x_actual != new_x:
         velocity_x = 0
+    if new_y_actual != new_y:
         velocity_y = 0
 
     player.velocity = (velocity_x, velocity_y)
