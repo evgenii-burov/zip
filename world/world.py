@@ -5,6 +5,7 @@ from .wall import Wall
 from .hud import HUD
 import pygame
 from entities.enemy import Enemy
+from random import randint
 
 class World:
     def __init__(self):
@@ -16,8 +17,9 @@ class World:
         # self.hud = HUD()
         self._init_world()
     
-    def _init_world(self, room='rooms/room.txt'):
-        with open(room, 'r') as input_file:
+    def _init_world(self):
+        room_to_open = f'rooms/room{randint(1,3)}.txt'
+        with open(room_to_open, 'r') as input_file:
             x=0
             y=0
             lines = input_file.readlines()
