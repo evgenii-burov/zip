@@ -3,6 +3,9 @@ from .funcs import check_circle_movement_obstacle_collisions
 import pygame
 
 def update_player(keys, world, dt):
+    if not world.player.active:
+        print("Player is inactive. Skipping update.")
+        return
     if not blink_player(keys, world, dt):
         move_player(keys, world, dt)
 

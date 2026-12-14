@@ -15,7 +15,7 @@ class Game:
             except Exception:
                 ctypes.windll.user32.SetProcessDPIAware()
         pygame.init()
-        self.screen = pygame.display.set_mode((1280, 720))
+        self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.FULLSCREEN)
         self.clock = pygame.time.Clock()
         self.running = False
         self.world = World()

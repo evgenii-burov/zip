@@ -1,3 +1,5 @@
+import pygame
+
 from world.world import World
 from world.map import Map
 import math
@@ -8,6 +10,50 @@ def circles_collide(pos_a, radius_a, pos_b, radius_b):
     dy = pos_a[1] - pos_b[1]
     r_sum = radius_a + radius_b
     return dx * dx + dy * dy <= r_sum * r_sum
+
+def lines_intersect(p1, p2, p3, p4):
+    """Проверяет пересечение двух отрезков."""
+    def orientation(p, q, r):
+        val = (q[1] - p[1]) * (r[0] - q[0]) - (q[0] - p[0]) * (r[1] - q[1])
+        if val == 0:
+            return 0  # collinear
+        return 1 if val > 0 else 2  # clock or counterclock wise
+
+    o1 = orientation(p1, p2, p3)
+    o2 = orientation(p1, p2, p4)
+    o3 = orientation(p3, p4, p1)
+    o4 = orientation(p3, p4, p2)
+
+    if o1 != o2 and o3 != o4:
+        return True
+
+    return False
+
+def line_intersects_rect(start, end, rect):
+    """Проверяет пересечение линии и прямоугольника."""
+    x1, y1 = start
+    x2, y2 = end
+
+    # Проверяем пересечение с каждой стороной прямоугольника
+    rect_lines = [
+        ((rect.left, rect.top), (rect.right, rect.top)),  # верхняя сторона
+        ((rect.right, rect.top), (rect.right, rect.bottom)),  # правая сторона
+        ((rect.right, rect.bottom), (rect.left, rect.bottom)),  # нижняя сторона
+        ((rect.left, rect.bottom), (rect.left, rect.top)),  # левая сторона
+    ]
+
+    for line_start, line_end in rect_lines:
+        if lines_intersect(start, end, line_start, line_end):
+            return True
+
+    return False
+
+def line_intersects_walls(start, end, walls):
+    for wall in walls:
+        rect = pygame.Rect(wall.top_left[0], wall.top_left[1], wall.size[0], wall.size[1])
+        if line_intersects_rect(start, end, rect):
+            return True
+    return False
 
 def check_circle_movement_obstacle_collisions(
         pos0,

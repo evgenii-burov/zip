@@ -7,5 +7,7 @@ class Projectile(Entity):
                  pos0,
                  radius=PROJECTILE_ENEMY_RADIUS,
                  velocity=PROJECTILE_ENEMY_VELOCITY,
-                 color=PROJECTILE_ENEMY_COLOR):
-        super().__init__(pos0, radius, velocity, color)
+                 color=PROJECTILE_ENEMY_COLOR,
+                 hp=1):
+        super().__init__(pos0, radius, velocity, color, hp)
+        
