@@ -6,6 +6,7 @@ from .hud import HUD
 import pygame
 from entities.enemy import Enemy
 from random import randint
+from .hud import HUD
 
 class World:
     def __init__(self):
@@ -14,7 +15,7 @@ class World:
         self.friendly_projectiles = []
         self.enemy_projectiles = []
         self.enemies = []
-        # self.hud = HUD()
+        self.HUD = HUD((SCREEN_WIDTH, SCREEN_HEIGHT))
         self._init_world()
     
     def _init_world(self):

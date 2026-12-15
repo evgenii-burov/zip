@@ -36,6 +36,10 @@ def add_enemy_projectiles(world, dt):
         x2, y2 = enemy.position
         vx, vy = world.player.velocity
 
+        # Проверка, перекрыта ли линия огня стеной
+        if line_intersects_walls((x1, y1), (x2, y2), world.map.walls):
+            continue
+        
         px = world.player.position[0] - enemy.position[0]
         py = world.player.position[1] - enemy.position[1]
         vx, vy = world.player.velocity
@@ -112,13 +116,21 @@ def move_enemy_projectiles(world, dt):
             pos0, pos1, projectile.radius, world
         )
         if new_x_actual != pos1[0] or new_y_actual != pos1[1]:
-            projectile.active = False
+            projectile.hp -= 1
 
         projectile.position = (new_x_actual, new_y_actual)
 
-        # Проверка столкновений с противниками
         if not projectile.active:
             continue
+
+        player = world.player
+        
+        if circles_collide(
+            projectile.position, projectile.radius,
+            player.position, player.radius,
+        ):
+            projectile.hp -= 1
+            player.hp -= 1
 
 def move_friendly_projectiles(world, dt):
     for projectile in world.friendly_projectiles:
@@ -133,7 +145,7 @@ def move_friendly_projectiles(world, dt):
             pos0, pos1, projectile.radius, world
         )
         if new_x_actual != pos1[0] or new_y_actual != pos1[1]:
-            projectile.active = False
+            projectile.hp -= 1
 
         projectile.position = (new_x_actual, new_y_actual)
 
@@ -148,9 +160,7 @@ def move_friendly_projectiles(world, dt):
                 projectile.position, projectile.radius,
                 enemy.position, enemy.radius,
             ):
-                projectile.active = False
+                projectile.hp-=1
                 enemy.hp-=1
                 enemy.pain_time = ENEMY_PAIN_TIME
-                if enemy.hp < 1:
-                    enemy.active = False
                 break
