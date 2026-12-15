@@ -3,7 +3,6 @@ import pygame
 from .player_renderer import render_player
 from .map_renderer import render_map
 from .enemy_renderer import render_enemies
-from .hud_renderer import render_hud
 from .projectile_renderer import render_projectiles
 
 def render(world, dt, surface):
