@@ -1,21 +1,38 @@
+from world_updater.player_updater import update_player
+from world_updater.projectile_updater import update_projectiles
+from world_updater.enemy_updater import update_enemies
+from renderer.enemy_renderer import render_enemies
+from renderer.map_renderer import render_map
+from renderer.player_renderer import render_player
+from renderer.projectile_renderer import render_projectiles
+from world.hud import *
 from .base_state import State
+
 
 class VictoryState(State):
     def __init__(self, state_manager):
         super().__init__(state_manager)
 
     def enter(self):
-        print("Entering Victory State")
+        self.world.HUD.message_title = "Victory!"
+        self.world.HUD.message_hint = "Press R to Restart or ESC to Quit"
 
     def exit(self):
-        print("Exiting Victory State")
+        self.world.HUD.message_title = None
+        self.world.HUD.message_hint = None
 
-    def handle_event(self, event):
-        pass  # Handle victory-specific events here
+    def handle_keys(self, keys, dt):
+        if keys[pygame.K_r]:
+            self.state_manager.start_combat()
+        elif keys[pygame.K_q]:
+            pygame.quit()
 
-    def update(self, keys, world, dt):
-        pass  # Update victory logic here
+    def update(self, keys, dt):
+        update_player(keys, self.world, dt)
+        update_projectiles(self.world, keys, dt)
 
-    def render(self, world, dt, screen):
-        # Render victory screen here
-        pass
+    def render(self, dt, screen):
+        render_map(self.world.map, dt, screen)
+        render_player(self.world.player, dt, screen)
+        render_projectiles(self.world, dt, screen)
+        self.world.HUD.draw(screen, self.world.player)

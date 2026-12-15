@@ -1,5 +1,3 @@
-from states.game_over_state import GameOverState
-
 from .base_state import State
 from world_updater.player_updater import update_player
 from world_updater.projectile_updater import update_projectiles
@@ -15,25 +13,39 @@ class CombatState(State):
         super().__init__(state_manager)
 
     def enter(self):
-        print("Entering Combat State")
-
+        self.world.__init__()  # Reset the world state when entering combat
+        
     def exit(self):
         print("Exiting Combat State")
 
-    def handle_event(self, event):
-        pass  # Handle combat-specific events here
+    def handle_keys(self, keys, dt):
+        pass  # Handle combat-specific keys here
 
-    def update(self, keys, world, dt):
-        update_player(keys, world, dt)
-        world.HUD.update(world.player, dt, None)
-        update_projectiles(world, keys, dt)
-        update_enemies(world, dt)
-        if not world.player.active:
-            self.state_manager.switch_state(GameOverState(self.state_manager))
-            # Handle game over logic here
-    def render(self, world, dt, screen):
-        render_map(world.map, dt, screen)
-        render_player(world.player, dt, screen)
-        render_enemies(world.enemies, dt, screen)
-        render_projectiles(world, dt, screen)
-        world.HUD.draw(screen, world.player)
+    def check_game_over(self):
+        if not self.world.player.active:
+            return True
+        return False
+
+    def check_victory(self):
+        for enemy in self.world.enemies:
+            if enemy.active:
+                return False
+        return True
+    
+    def update(self, keys, dt):
+        update_player(keys, self.world, dt)
+        self.world.HUD.update(self.world.player, dt, None)
+        update_projectiles(self.world, keys, dt)
+        update_enemies(self.world, dt)
+        if self.check_game_over():
+            self.state_manager.game_over()
+        else:
+            if self.check_victory():
+                self.state_manager.victory()
+
+    def render(self, dt, screen):
+        render_map(self.world.map, dt, screen)
+        render_player(self.world.player, dt, screen)
+        render_enemies(self.world.enemies, dt, screen)
+        render_projectiles(self.world, dt, screen)
+        self.world.HUD.draw(screen, self.world.player)

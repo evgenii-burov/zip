@@ -6,7 +6,7 @@ from entities.player import Player
 import pygame
 from world_updater.updater import update
 from renderer.renderer import render
-from states.base_state import StateManager
+from states.state_manager import StateManager
 from states.combat_state import CombatState
 
 class Game:
@@ -21,8 +21,7 @@ class Game:
         self.clock = pygame.time.Clock()
         self.running = False
         self.world = World()
-        self.state_manager = StateManager()
-        self.state_manager.switch_state(CombatState(self.state_manager))
+        self.state_manager = StateManager(self.world)
         self.keys = None
 
     def run(self):
@@ -42,12 +41,13 @@ class Game:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
         self.keys = pygame.key.get_pressed()
+        self.state_manager.handle_keys(self.keys, dt)
 
     def update(self, dt):
-        self.state_manager.update(self.keys, self.world, dt)
+        self.state_manager.update(self.keys, dt)
 
     def render(self, dt):
-        self.state_manager.render(self.world, dt, self.screen)
+        self.state_manager.render(dt, self.screen)
         pygame.display.flip()
 
 

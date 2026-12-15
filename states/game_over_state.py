@@ -8,26 +8,30 @@ from renderer.projectile_renderer import render_projectiles
 from world.hud import *
 from .base_state import State
 
+
 class GameOverState(State):
     def __init__(self, state_manager):
         super().__init__(state_manager)
 
     def enter(self):
-        print("Entering Game Over State")
+        self.world.HUD.message_title = "Game Over"
+        self.world.HUD.message_hint = "Press R to Restart or ESC to Quit"
 
     def exit(self):
-        print("Exiting Game Over State")
+        self.world.HUD.message_title = None
+        self.world.HUD.message_hint = None
 
-    def handle_event(self, event):
-        pass  # Handle game over-specific events here
+    def handle_keys(self, keys, dt):
+        if keys[pygame.K_r]:
+            self.state_manager.start_combat()
 
-    def update(self, keys, world, dt):
-        world.HUD.update(world.player, dt, None)
-        update_projectiles(world, keys, dt)
-        update_enemies(world, dt)
+    def update(self, keys, dt):
+        self.world.HUD.update(self.world.player, dt, None)
+        update_projectiles(self.world, keys, dt)
+        update_enemies(self.world, dt)
 
-    def render(self, world, dt, screen):
-        render_map(world.map, dt, screen)
-        render_enemies(world.enemies, dt, screen)
-        render_projectiles(world, dt, screen)
-        world.HUD.draw(screen, world.player)
+    def render(self, dt, screen):
+        render_map(self.world.map, dt, screen)
+        render_enemies(self.world.enemies, dt, screen)
+        render_projectiles(self.world, dt, screen)
+        self.world.HUD.draw(screen, self.world.player)
