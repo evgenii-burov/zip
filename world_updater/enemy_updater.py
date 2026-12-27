@@ -26,6 +26,9 @@ def set_enemy_velocities(world, dt):
     # Calculate all directions from the same positions before moving anyone.
     enemies = world.enemies
     for index, enemy in enumerate(enemies):
+        if getattr(enemy, "laser_phase", "cooldown") != "cooldown":
+            enemy.velocity = (0, 0)
+            continue
         update_tactic(enemy, dt)
         tactical_direction = get_tactical_direction(enemy, world.player.position)
         separation_direction = get_separation_direction(enemy, index, enemies)

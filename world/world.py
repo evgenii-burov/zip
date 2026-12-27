@@ -4,7 +4,8 @@ from entities.player import Player
 from .wall import Wall
 from .hud import HUD
 import pygame
-from entities.enemy import Enemy
+from entities.hitscan_enemy import HitscanEnemy
+from entities.projectile_enemy import ProjectileEnemy
 from random import randint
 from .hud import HUD
 
@@ -34,9 +35,11 @@ class World:
                     if symbol == '#':
                         self.map.walls.append(Wall((x*GRID_SIZE, y*GRID_SIZE)))
                     if symbol == 'E':
-                        self.enemies.append(Enemy(
-                            (x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2),
-                            tactic_index=len(self.enemies),
+                        enemy_position = (x*GRID_SIZE + GRID_SIZE//2,
+                                          y*GRID_SIZE + GRID_SIZE//2)
+                        enemy_type = HitscanEnemy if len(self.enemies) % 2 == 0 else ProjectileEnemy
+                        self.enemies.append(enemy_type(
+                            enemy_position, tactic_index=len(self.enemies)
                         ))
                     if symbol == 'P':
                         self.player.position = ((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2))

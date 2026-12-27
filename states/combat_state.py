@@ -6,6 +6,7 @@ from renderer.player_renderer import render_player
 from renderer.projectile_renderer import render_projectiles
 from world.hud import *
 from renderer.camera import get_camera_offset
+from renderer.laser_renderer import render_enemy_lasers
 
 class CombatState(State):
     def __init__(self, state_manager):
@@ -45,5 +46,6 @@ class CombatState(State):
         render_map(self.world.map, dt, screen, camera_offset)
         render_player(self.world.player, dt, screen, camera_offset)
         render_enemies(self.world.enemies, dt, screen, camera_offset)
+        render_enemy_lasers(self.world.enemies, self.world.map, screen, camera_offset)
         render_projectiles(self.world, dt, screen, camera_offset)
         self.world.HUD.draw(screen, self.world.player)

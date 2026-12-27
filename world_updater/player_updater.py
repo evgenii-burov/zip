@@ -3,6 +3,7 @@ from .funcs import check_circle_movement_obstacle_collisions, move_circle
 import pygame
 
 def update_player(keys, world, dt):
+    world.player.invulnerability_time = max(world.player.invulnerability_time - dt, 0)
     if not world.player.active:
         return
     if not blink_player(keys, world, dt):

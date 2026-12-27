@@ -11,3 +11,7 @@ class Enemy(Entity):
         self.tactic = None
         self.tactic_timer = 0
         self.tactic_index = tactic_index
+        self.aim_direction = (1.0, 0.0)
+        self.aim_target_direction = (1.0, 0.0)
+        self.aim_target_position = pos0
+        self.aim_update_timer = 0

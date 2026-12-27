@@ -1,5 +1,5 @@
 from config import ENEMY_PAIN_TIME
-from .funcs import move_circle, segment_intersects_circle
+from .funcs import damage_player, move_circle, segment_intersects_circle
 
 
 def update_projectiles(world, dt):
@@ -50,7 +50,7 @@ def update_enemy_projectiles(world, dt):
         if player.active and segment_intersects_circle(
                 start, end, player.position, projectile.radius + player.radius):
             projectile.hp = 0
-            player.hp -= 1
+            damage_player(player)
 
 
 def remove_inactive_projectiles(world):

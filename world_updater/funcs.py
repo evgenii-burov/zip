@@ -1,4 +1,5 @@
 import math
+from config import PLAYER_DAMAGE_INVULNERABILITY
 
 
 def circles_collide(pos_a, radius_a, pos_b, radius_b):
@@ -45,6 +46,53 @@ def line_intersects_walls(start, end, walls):
         else:
             return True
     return False
+
+
+def ray_endpoint(origin, direction, map):
+    """Return the first wall or map edge hit by a normalized ray."""
+    candidates = []
+    if direction[0] > 0:
+        candidates.append((map.border_right - origin[0]) / direction[0])
+    elif direction[0] < 0:
+        candidates.append((map.border_left - origin[0]) / direction[0])
+    if direction[1] > 0:
+        candidates.append((map.border_down - origin[1]) / direction[1])
+    elif direction[1] < 0:
+        candidates.append((map.border_up - origin[1]) / direction[1])
+    max_distance = min((value for value in candidates if value >= 0), default=0.0)
+
+    for wall in map.walls:
+        left, top = wall.top_left
+        right, bottom = left + wall.size[0], top + wall.size[1]
+        t_min, t_max = 0.0, max_distance
+        for ray_origin, ray_direction, lower, upper in (
+                (origin[0], direction[0], left, right),
+                (origin[1], direction[1], top, bottom)):
+            if abs(ray_direction) < 1e-12:
+                if ray_origin < lower or ray_origin > upper:
+                    t_max = -1
+                    break
+                continue
+            t1 = (lower - ray_origin) / ray_direction
+            t2 = (upper - ray_origin) / ray_direction
+            t_min = max(t_min, min(t1, t2))
+            t_max = min(t_max, max(t1, t2))
+            if t_min > t_max:
+                break
+        else:
+            if t_max >= 0:
+                max_distance = min(max_distance, max(0.0, t_min))
+
+    return (origin[0] + direction[0] * max_distance,
+            origin[1] + direction[1] * max_distance)
+
+
+def damage_player(player, amount=1):
+    if not player.active or player.invulnerability_time > 0:
+        return False
+    player.hp -= amount
+    player.invulnerability_time = PLAYER_DAMAGE_INVULNERABILITY
+    return True
 
 
 def circle_overlaps_wall(position, radius, wall):
