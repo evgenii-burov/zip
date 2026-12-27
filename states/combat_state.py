@@ -7,16 +7,18 @@ from renderer.map_renderer import render_map
 from renderer.player_renderer import render_player
 from renderer.projectile_renderer import render_projectiles
 from world.hud import *
+from renderer.camera import get_camera_offset
 
 class CombatState(State):
     def __init__(self, state_manager):
         super().__init__(state_manager)
 
-    def enter(self):
-        self.world.__init__()  # Reset the world state when entering combat
+    def enter(self, reset_world=False):
+        if reset_world:
+            self.world.__init__()  # Reset only when starting or restarting a run
         
     def exit(self):
-        print("Exiting Combat State")
+        pass
 
     def handle_keys(self, keys, dt):
         pass  # Handle combat-specific keys here
@@ -44,8 +46,9 @@ class CombatState(State):
                 self.state_manager.victory()
 
     def render(self, dt, screen):
-        render_map(self.world.map, dt, screen)
-        render_player(self.world.player, dt, screen)
-        render_enemies(self.world.enemies, dt, screen)
-        render_projectiles(self.world, dt, screen)
+        camera_offset = get_camera_offset(self.world, screen)
+        render_map(self.world.map, dt, screen, camera_offset)
+        render_player(self.world.player, dt, screen, camera_offset)
+        render_enemies(self.world.enemies, dt, screen, camera_offset)
+        render_projectiles(self.world, dt, screen, camera_offset)
         self.world.HUD.draw(screen, self.world.player)

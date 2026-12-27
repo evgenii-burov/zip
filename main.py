@@ -40,6 +40,8 @@ class Game:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
+                elif event.key == pygame.K_p:
+                    self.state_manager.pause()
         self.keys = pygame.key.get_pressed()
         self.state_manager.handle_keys(self.keys, dt)
 

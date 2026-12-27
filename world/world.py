@@ -21,17 +21,19 @@ class World:
     def _init_world(self):
         room_to_open = f'rooms/room{randint(1,3)}.txt'
         with open(room_to_open, 'r') as input_file:
-            x=0
-            y=0
-            lines = input_file.readlines()
-            for line in lines:
-                for symbol in line:
+            lines = [line.rstrip('\r\n') for line in input_file]
+            map_rows = [line for line in lines if line]
+            map_width = max((len(line) for line in map_rows), default=1)
+            self.map.width = map_width * GRID_SIZE
+            self.map.height = len(map_rows) * GRID_SIZE
+            self.map.border_right = self.map.width
+            self.map.border_down = self.map.height
+
+            for y, line in enumerate(map_rows):
+                for x, symbol in enumerate(line):
                     if symbol == '#':
                         self.map.walls.append(Wall((x*GRID_SIZE, y*GRID_SIZE)))
                     if symbol == 'E':
                         self.enemies.append(Enemy((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2)))
                     if symbol == 'P':
                         self.player.position = ((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2))
-                    x+=1
-                y+=1
-                x=0

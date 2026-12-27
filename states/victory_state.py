@@ -7,6 +7,7 @@ from renderer.player_renderer import render_player
 from renderer.projectile_renderer import render_projectiles
 from world.hud import *
 from .base_state import State
+from renderer.camera import get_camera_offset
 
 
 class VictoryState(State):
@@ -32,7 +33,8 @@ class VictoryState(State):
         update_projectiles(self.world, keys, dt)
 
     def render(self, dt, screen):
-        render_map(self.world.map, dt, screen)
-        render_player(self.world.player, dt, screen)
-        render_projectiles(self.world, dt, screen)
+        camera_offset = get_camera_offset(self.world, screen)
+        render_map(self.world.map, dt, screen, camera_offset)
+        render_player(self.world.player, dt, screen, camera_offset)
+        render_projectiles(self.world, dt, screen, camera_offset)
         self.world.HUD.draw(screen, self.world.player)
