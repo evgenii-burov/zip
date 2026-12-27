@@ -34,6 +34,9 @@ class World:
                     if symbol == '#':
                         self.map.walls.append(Wall((x*GRID_SIZE, y*GRID_SIZE)))
                     if symbol == 'E':
-                        self.enemies.append(Enemy((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2)))
+                        self.enemies.append(Enemy(
+                            (x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2),
+                            tactic_index=len(self.enemies),
+                        ))
                     if symbol == 'P':
                         self.player.position = ((x*GRID_SIZE + GRID_SIZE//2, y*GRID_SIZE + GRID_SIZE//2))
