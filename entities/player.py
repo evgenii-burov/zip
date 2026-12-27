@@ -10,6 +10,7 @@ class Player(Entity):
         self.blink_distance = PLAYER_BLINK_DISTANCE
         self.blink_cd = 0
         self.fire_cd = 0
+        self.invulnerability_time = 0
 
     @property
     def active(self):

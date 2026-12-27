@@ -1,12 +1,11 @@
-from world_updater.player_updater import update_player
-from world_updater.projectile_updater import update_projectiles
-from world_updater.enemy_updater import update_enemies
 from renderer.enemy_renderer import render_enemies
 from renderer.map_renderer import render_map
 from renderer.player_renderer import render_player
 from renderer.projectile_renderer import render_projectiles
 from world.hud import *
 from .base_state import State
+from renderer.camera import get_camera_offset
+from renderer.laser_renderer import render_enemy_lasers
 
 
 class GameOverState(State):
@@ -27,11 +26,11 @@ class GameOverState(State):
 
     def update(self, keys, dt):
         self.world.HUD.update(self.world.player, dt, None)
-        update_projectiles(self.world, keys, dt)
-        update_enemies(self.world, dt)
 
     def render(self, dt, screen):
-        render_map(self.world.map, dt, screen)
-        render_enemies(self.world.enemies, dt, screen)
-        render_projectiles(self.world, dt, screen)
+        camera_offset = get_camera_offset(self.world, screen)
+        render_map(self.world.map, dt, screen, camera_offset)
+        render_enemies(self.world.enemies, dt, screen, camera_offset)
+        render_enemy_lasers(self.world.enemies, self.world.map, screen, camera_offset)
+        render_projectiles(self.world, dt, screen, camera_offset)
         self.world.HUD.draw(screen, self.world.player)

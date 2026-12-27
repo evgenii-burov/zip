@@ -1,7 +1,7 @@
 from .funcs import render_circle
 from config import *
 
-def render_enemies(enemies, dt, surface):
+def render_enemies(enemies, dt, surface, camera_offset=(0, 0)):
     for enemy in enemies:
         if enemy.pain_time > 0:
                 enemy.color = ENEMY_PAIN_COLOR
@@ -12,5 +12,6 @@ def render_enemies(enemies, dt, surface):
         surface,
         enemy.color,
         enemy.position,
-        enemy.radius
+        enemy.radius,
+        camera_offset
     )
