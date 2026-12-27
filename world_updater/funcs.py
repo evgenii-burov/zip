@@ -1,108 +1,97 @@
-import pygame
-
-from world.world import World
-from world.map import Map
 import math
 
+
 def circles_collide(pos_a, radius_a, pos_b, radius_b):
-    """Проверяет столкновение двух кружков."""
     dx = pos_a[0] - pos_b[0]
     dy = pos_a[1] - pos_b[1]
-    r_sum = radius_a + radius_b
-    return dx * dx + dy * dy <= r_sum * r_sum
+    radius_sum = radius_a + radius_b
+    return dx * dx + dy * dy <= radius_sum * radius_sum
 
-def lines_intersect(p1, p2, p3, p4):
-    """Проверяет пересечение двух отрезков."""
-    def orientation(p, q, r):
-        val = (q[1] - p[1]) * (r[0] - q[0]) - (q[0] - p[0]) * (r[1] - q[1])
-        if val == 0:
-            return 0  # collinear
-        return 1 if val > 0 else 2  # clock or counterclock wise
 
-    o1 = orientation(p1, p2, p3)
-    o2 = orientation(p1, p2, p4)
-    o3 = orientation(p3, p4, p1)
-    o4 = orientation(p3, p4, p2)
+def segment_intersects_circle(start, end, center, radius):
+    dx = end[0] - start[0]
+    dy = end[1] - start[1]
+    length_squared = dx * dx + dy * dy
+    if length_squared == 0:
+        return circles_collide(start, 0, center, radius)
 
-    if o1 != o2 and o3 != o4:
-        return True
+    projection = ((center[0] - start[0]) * dx + (center[1] - start[1]) * dy) / length_squared
+    projection = max(0.0, min(1.0, projection))
+    closest = (start[0] + projection * dx, start[1] + projection * dy)
+    return circles_collide(closest, 0, center, radius)
 
-    return False
-
-def line_intersects_rect(start, end, rect):
-    """Проверяет пересечение линии и прямоугольника."""
-    x1, y1 = start
-    x2, y2 = end
-
-    # Проверяем пересечение с каждой стороной прямоугольника
-    rect_lines = [
-        ((rect.left, rect.top), (rect.right, rect.top)),  # верхняя сторона
-        ((rect.right, rect.top), (rect.right, rect.bottom)),  # правая сторона
-        ((rect.right, rect.bottom), (rect.left, rect.bottom)),  # нижняя сторона
-        ((rect.left, rect.bottom), (rect.left, rect.top)),  # левая сторона
-    ]
-
-    for line_start, line_end in rect_lines:
-        if lines_intersect(start, end, line_start, line_end):
-            return True
-
-    return False
 
 def line_intersects_walls(start, end, walls):
+    # Liang-Barsky clipping handles crossings, endpoints inside, and edge contact.
     for wall in walls:
-        rect = pygame.Rect(wall.top_left[0], wall.top_left[1], wall.size[0], wall.size[1])
-        if line_intersects_rect(start, end, rect):
+        left, top = wall.top_left
+        width, height = wall.size
+        right, bottom = left + width, top + height
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        t_min, t_max = 0.0, 1.0
+        for p, q in ((-dx, start[0] - left), (dx, right - start[0]),
+                     (-dy, start[1] - top), (dy, bottom - start[1])):
+            if p == 0:
+                if q < 0:
+                    break
+                continue
+            t = q / p
+            if p < 0:
+                t_min = max(t_min, t)
+            else:
+                t_max = min(t_max, t)
+            if t_min > t_max:
+                break
+        else:
             return True
     return False
 
-def check_circle_movement_obstacle_collisions(
-        pos0,
-        pos1,
-        radius,
-        world
-):
-    '''Checks if a circle in motion would collide with the map itself,
-        returns actual end position'''
-    new_x, new_y = pos1
 
-    # walls collision
-    for wall in world.map.walls:
-        wall_x, wall_y = wall.top_left
-        grid = world.map.grid_size
+def circle_overlaps_wall(position, radius, wall):
+    wall_x, wall_y = wall.top_left
+    wall_width, wall_height = wall.size
+    closest_x = max(wall_x, min(position[0], wall_x + wall_width))
+    closest_y = max(wall_y, min(position[1], wall_y + wall_height))
+    dx = position[0] - closest_x
+    dy = position[1] - closest_y
+    return dx * dx + dy * dy < radius * radius
 
-        closest_x = max(wall_x, min(new_x, wall_x + grid))
-        closest_y = max(wall_y, min(new_y, wall_y + grid))
-        dx = new_x - closest_x
-        dy = new_y - closest_y
 
-        if dx * dx + dy * dy < radius * radius:
-            # push the circle out along the axis of least penetration
-            overlap_x = radius - abs(dx)
-            overlap_y = radius - abs(dy)
-            if overlap_x < overlap_y:
-                if dx > 0:
-                    new_x = closest_x + radius
-                else:
-                    new_x = closest_x - radius
-            else:
-                if dy > 0:
-                    new_y = closest_y + radius
-                else:
-                    new_y = closest_y - radius
+def circle_position_is_clear(position, radius, world):
+    map = world.map
+    if (position[0] - radius < map.border_left or position[0] + radius > map.border_right
+            or position[1] - radius < map.border_up or position[1] + radius > map.border_down):
+        return False
+    return not any(circle_overlaps_wall(position, radius, wall) for wall in map.walls)
 
-    # left and right
-    if new_x - radius < world.map.border_left:
-        new_x = world.map.border_left + radius
-    elif new_x + radius > world.map.border_right:
-        new_x = world.map.border_right - radius
 
-    # up and down
-    if new_y - radius < world.map.border_up:
-        new_y = world.map.border_up + radius
-    elif new_y + radius > world.map.border_down:
-        new_y = world.map.border_down - radius
+def move_circle(position, velocity, dt, radius, world):
+    """Move a circle in small axis-separated steps, allowing wall sliding."""
+    start = position
+    distance = math.hypot(velocity[0] * dt, velocity[1] * dt)
+    max_step = max(1.0, radius * 0.5)
+    steps = max(1, math.ceil(distance / max_step))
+    step_x = velocity[0] * dt / steps
+    step_y = velocity[1] * dt / steps
+    x, y = start
 
-    return (new_x, new_y)
+    for _ in range(steps):
+        candidate_x = (x + step_x, y)
+        if circle_position_is_clear(candidate_x, radius, world):
+            x = candidate_x[0]
+        candidate_y = (x, y + step_y)
+        if circle_position_is_clear(candidate_y, radius, world):
+            y = candidate_y[1]
+
+    return x, y
+
+
+def check_circle_movement_obstacle_collisions(pos0, pos1, radius, world):
+    """Return the requested position only when the full circle fits there."""
+    if circle_position_is_clear(pos1, radius, world):
+        return pos1
+    return pos0
+
 
 def normalize(x, y):
     length = math.hypot(x, y)
@@ -110,26 +99,27 @@ def normalize(x, y):
         return 0.0, 0.0
     return x / length, y / length
 
+
 def distance(x1, y1, x2, y2):
-    return math.sqrt((x2 - x1)**2 + (y2-y1)**2)
+    return math.hypot(x2 - x1, y2 - y1)
 
-def intercept_time(px, py, vx, vy, s):
-    """px, py: позиция цели относительно стрелка. Возвращает t > 0 или None."""
-    a = vx*vx + vy*vy - s*s
-    b = 2 * (px*vx + py*vy)
-    c = px*px + py*py
 
-    if abs(a) < 1e-9:                    # скорости равны: уравнение линейное
+def intercept_time(px, py, vx, vy, projectile_speed):
+    """Return the first positive intercept time, if a moving target can be hit."""
+    a = vx * vx + vy * vy - projectile_speed * projectile_speed
+    b = 2 * (px * vx + py * vy)
+    c = px * px + py * py
+
+    if abs(a) < 1e-9:
         if abs(b) < 1e-9:
             return None
         t = -c / b
         return t if t > 0 else None
 
-    disc = b*b - 4*a*c
-    if disc < 0:
-        return None                      # перехват невозможен
+    discriminant = b * b - 4 * a * c
+    if discriminant < 0:
+        return None
 
-    root = math.sqrt(disc)
-    roots = [(-b - root) / (2*a), (-b + root) / (2*a)]
-    positive = [t for t in roots if t > 0]
+    root = math.sqrt(discriminant)
+    positive = [t for t in ((-b - root) / (2 * a), (-b + root) / (2 * a)) if t > 0]
     return min(positive) if positive else None

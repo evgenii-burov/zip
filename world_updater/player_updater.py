@@ -1,10 +1,9 @@
 from config import *
-from .funcs import check_circle_movement_obstacle_collisions
+from .funcs import check_circle_movement_obstacle_collisions, move_circle
 import pygame
 
 def update_player(keys, world, dt):
     if not world.player.active:
-        print("Player is inactive. Skipping update.")
         return
     if not blink_player(keys, world, dt):
         move_player(keys, world, dt)
@@ -26,15 +25,12 @@ def move_player(keys, world, dt):
     velocity_x = player.velocity[0] + (target_x - player.velocity[0]) * blend
     velocity_y = player.velocity[1] + (target_y - player.velocity[1]) * blend
 
-    new_x = player.position[0] + velocity_x * dt
-    new_y = player.position[1] + velocity_y * dt
-
-    new_x_actual, new_y_actual = check_circle_movement_obstacle_collisions(
-        player.position, (new_x, new_y), player.radius, world
+    new_x_actual, new_y_actual = move_circle(
+        player.position, (velocity_x, velocity_y), dt, player.radius, world
     )
-    if new_x_actual != new_x:
+    if new_x_actual == player.position[0] and velocity_x != 0:
         velocity_x = 0
-    if new_y_actual != new_y:
+    if new_y_actual == player.position[1] and velocity_y != 0:
         velocity_y = 0
 
     player.velocity = (velocity_x, velocity_y)

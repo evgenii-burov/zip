@@ -1,5 +1,3 @@
-from world_updater.player_updater import update_player
-from world_updater.projectile_updater import update_projectiles
 from world_updater.enemy_updater import update_enemies
 from renderer.enemy_renderer import render_enemies
 from renderer.map_renderer import render_map
@@ -29,8 +27,7 @@ class VictoryState(State):
             pygame.quit()
 
     def update(self, keys, dt):
-        update_player(keys, self.world, dt)
-        update_projectiles(self.world, keys, dt)
+        self.world.HUD.update(self.world.player, dt, None)
 
     def render(self, dt, screen):
         camera_offset = get_camera_offset(self.world, screen)

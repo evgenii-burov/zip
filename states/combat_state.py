@@ -1,7 +1,5 @@
 from .base_state import State
-from world_updater.player_updater import update_player
-from world_updater.projectile_updater import update_projectiles
-from world_updater.enemy_updater import update_enemies
+from world_updater.updater import update
 from renderer.enemy_renderer import render_enemies
 from renderer.map_renderer import render_map
 from renderer.player_renderer import render_player
@@ -35,10 +33,7 @@ class CombatState(State):
         return True
     
     def update(self, keys, dt):
-        update_player(keys, self.world, dt)
-        self.world.HUD.update(self.world.player, dt, None)
-        update_projectiles(self.world, keys, dt)
-        update_enemies(self.world, dt)
+        update(keys, self.world, dt)
         if self.check_game_over():
             self.state_manager.game_over()
         else:

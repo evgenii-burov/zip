@@ -1,9 +1,9 @@
-from config import *
-from .funcs import *
+from config import ENEMY_DESIRED_DISTANCE, ENEMY_MOVE_CD, ENEMY_VELOCITY
+from .funcs import distance, move_circle, normalize
 import random
 
 def update_enemies(world, dt):
-    remove_inactive(world, dt)
+    remove_inactive(world)
     update_pain_time(world, dt)
     set_enemy_velocity(world, dt)
     move_enemies(world, dt)
@@ -33,18 +33,15 @@ def set_enemy_velocity(world, dt):
 
 def move_enemies(world, dt):
     for enemy in world.enemies:
-        x1,y1 = enemy.position
-        new_x, new_y = (x1 + enemy.velocity[0]*dt, y1 + enemy.velocity[1]*dt)
-        enemy.position = check_circle_movement_obstacle_collisions((x1, y1), (new_x, new_y), enemy.radius, world)
+        enemy.position = move_circle(enemy.position, enemy.velocity, dt, enemy.radius, world)
 
 def update_pain_time(world, dt):
     for enemy in world.enemies:
         enemy.pain_time = max(enemy.pain_time - dt, 0)
 
-def remove_inactive(world, dt):
+def remove_inactive(world):
     enemies_cleaned = []
     for enemy in world.enemies:
         if enemy.active:
             enemies_cleaned.append(enemy)
     world.enemies = enemies_cleaned
-    
