@@ -20,8 +20,8 @@ class World:
         self._init_world()
     
     def _init_world(self):
-        room_to_open = f'rooms/room{randint(1,3)}.txt'
-        with open(room_to_open, 'r') as input_file:
+        room_to_open = f'rooms/room{randint(4, 6)}.txt'
+        with open(room_to_open, encoding='utf-8-sig') as input_file:
             lines = [line.rstrip('\r\n') for line in input_file]
             map_rows = [line for line in lines if line]
             map_width = max((len(line) for line in map_rows), default=1)
@@ -32,8 +32,10 @@ class World:
 
             for y, line in enumerate(map_rows):
                 for x, symbol in enumerate(line):
-                    if symbol == '#':
-                        self.map.walls.append(Wall((x*GRID_SIZE, y*GRID_SIZE)))
+                    if symbol in ('#', 'X'):
+                        self.map.walls.append(Wall(
+                            (x * GRID_SIZE, y * GRID_SIZE), outside=symbol == 'X'
+                        ))
                     if symbol == 'E':
                         enemy_position = (x*GRID_SIZE + GRID_SIZE//2,
                                           y*GRID_SIZE + GRID_SIZE//2)

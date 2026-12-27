@@ -20,5 +20,5 @@ def render_map(map, dt, surface, camera_offset=(0, 0)):
     for wall in map.walls:
         pygame.draw.rect(
                 surface,
-                WALL_COLOR,
+                OUTSIDE_COLOR if wall.outside else WALL_COLOR,
                 pygame.Rect(int(wall.top_left[0] - camera_x), int(wall.top_left[1] - camera_y), map.grid_size, map.grid_size))

@@ -1,5 +1,12 @@
+from random import uniform
+
 from config import *
 from .entity import Entity
+
+
+def random_attack_delay(base_delay):
+    spread = base_delay * ENEMY_ATTACK_DELAY_VARIATION
+    return uniform(base_delay - spread, base_delay + spread)
 
 
 class Enemy(Entity):
@@ -7,7 +14,6 @@ class Enemy(Entity):
                  tactic_index=0):
         super().__init__(pos0, radius, velocity, color, hp)
         self.pain_time = 0
-        self.fire_cd = 3
         self.tactic = None
         self.tactic_timer = 0
         self.tactic_index = tactic_index

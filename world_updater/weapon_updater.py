@@ -20,6 +20,7 @@ from config import (
     PROJECTILE_FRIENDLY_RADIUS,
     PROJECTILE_FRIENDLY_VELOCITY,
 )
+from entities.enemy import random_attack_delay
 from entities.projectile import Projectile
 from entities.hitscan_enemy import HitscanEnemy
 from entities.projectile_enemy import ProjectileEnemy
@@ -90,7 +91,7 @@ def update_enemy_projectile_weapon(enemy, world, dt):
                   enemy.aim_direction[1] * PROJECTILE_ENEMY_VELOCITY),
         color=PROJECTILE_ENEMY_COLOR,
     ))
-    enemy.fire_cd = ENEMY_FIRE_CD
+    enemy.fire_cd = random_attack_delay(ENEMY_FIRE_CD)
 
 
 def update_enemy_laser(enemy, world, dt):
@@ -126,7 +127,7 @@ def update_enemy_laser(enemy, world, dt):
         enemy.laser_phase_timer -= dt
         if enemy.laser_phase_timer <= 0:
             enemy.laser_phase = "cooldown"
-            enemy.laser_phase_timer = ENEMY_LASER_COOLDOWN
+            enemy.laser_phase_timer = random_attack_delay(ENEMY_LASER_COOLDOWN)
 
 
 def update_enemy_aim(enemy, player, dt):
